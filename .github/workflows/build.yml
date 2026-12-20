@@ -1,0 +1,44 @@
+name: Build VIP APK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Dependencies
+        run: npm install
+      - name: Fix Icon Name
+        run: |
+          mkdir -p resources
+          cp "IMG-20261220-WA9364.jpg" resources/icon.png || cp *.jpg resources/icon.png || cp *.png resources/icon.png
+          ls -l resources/
+      - name: Add Android Platform
+        run: npx cap add android || true
+      - name: Generate Icon
+        run: npx @capacitor/assets generate --iconBackgroundColor '#1a0b2e' --iconBackgroundColorDark '#1a0b2e'
+      - name: Sync Project
+        run: npx cap sync android
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasba-VIP-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
