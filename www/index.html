@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>حاسبة VIP - مازن</title>
+<style>
+*{box-sizing:border-box; font-family:Arial; margin:0; padding:0;}
+html,body{height:100%; background:#0a0026;}
+body{display:flex; justify-content:center;}
+.box{width:100%; max-width:430px; height:100%; min-height:100dvh; background:#1a0b2e; padding:14px; display:flex; flex-direction:column; border:2px solid #FFD700;}
+.logo{text-align:center; font-size:30px; font-weight:900; color:#FFD700; text-shadow:0 2px 0 #ff00cc, 0 4px 15px #FFD700;}
+.sub{text-align:center; color:#aaa; font-size:12px; margin-bottom:4px;}
+#mini{width:100%; height:24px; background:transparent; color:#ccc; border:none; text-align:left; direction:ltr; font-size:16px; outline:none; margin-top:8px;}
+#s{width:100%; height:72px; background:#000; color:#fff; border:none; border-radius:14px; outline:none; text-align:left; direction:ltr; font-size:48px; font-weight:900; padding:0 12px;}
+.modes{display:flex; gap:8px; margin:10px 0;}
+.modes button{flex:1; height:36px; border-radius:18px; border:none; background:#2a2a4a; color:#ddd; font-size:13px;}
+.modes button.active{background:#FFD700; color:#000; font-weight:900;}
+.row{display:flex; gap:9px; margin-top:9px; flex:1;}
+button{flex:1; border:none; border-radius:18px; background:#2e2e4a; color:#fff; font-size:26px; font-weight:900; box-shadow:0 5px 0 #000; cursor:pointer; min-height:52px;}
+button:active{transform:translateY(3px); box-shadow:0 1px 0 #000;}
+.num{background:#33335e;}
+.op{background:#fff; color:#111; font-size:30px; box-shadow:0 5px 0 #888;}
+.eq{background:#FFD700; color:#000; font-size:20px; box-shadow:0 5px 0 #aa8800;}
+.small{font-size:14px; background:#222244; min-height:38px;}
+.sci{background:#FFD700; color:#000; font-size:16px;}
+.mazen{text-align:center; margin-top:12px; padding-top:10px; border-top:1px solid #FFD700;}
+.mazen b{font-size:26px; color:#FFD700; text-shadow:0 2px 0 #ff00cc, 0 0 18px #FFD700;}
+.mazen span{display:block; color:#aaa; font-size:11px; margin-top:2px;}
+</style>
+</head>
+<body>
+<div class="box">
+<div class="logo">👑 حاسبة VIP</div>
+<div class="sub">NEBULA - نسخة مازن الخاصة</div>
+<input id="mini" readonly>
+<input id="s" readonly placeholder="0">
+<div class="modes">
+<button id="b1" class="active" onclick="mode(0)">عادية</button>
+<button id="b2" onclick="mode(1)">علمية 🚀</button>
+<button onclick="toggleHist()">السجل 📜</button>
+<button onclick="speak()">نطق 🔊</button>
+</div>
+<div class="row" style="flex:none"><button class="small" onclick="c()">C مسح</button><button class="small" onclick="d()">حذف ⌫</button><button class="small" onclick="copyR()">نسخ 📋</button><button class="small" onclick="speak()">نطق 🔊</button></div>
+<div class="row" id="sci1" style="display:none"><button class="sci" onclick="a('√(')">√</button><button class="sci" onclick="a('^2')">x²</button><button class="sci" onclick="a('π')">π</button><button class="sci" onclick="a('sin(')">sin</button></div>
+<div class="row" id="sci2" style="display:none"><button class="sci" onclick="a('cos(')">cos</button><button class="sci" onclick="a('(')">(</button><button class="sci" onclick="a(')')">)</button><button class="sci" onclick="a('!')">!</button></div>
+<div class="row"><button class="num" onclick="a('7')">7</button><button class="num" onclick="a('8')">8</button><button class="num" onclick="a('9')">9</button><button class="op" onclick="a('÷')">÷</button></div>
+<div class="row"><button class="num" onclick="a('4')">4</button><button class="num" onclick="a('5')">5</button><button class="num" onclick="a('6')">6</button><button class="op" onclick="a('×')">×</button></div>
+<div class="row"><button class="num" onclick="a('1')">1</button><button class="num" onclick="a('2')">2</button><button class="num" onclick="a('3')">3</button><button class="op" onclick="a('−')">−</button></div>
+<div class="row"><button class="num" onclick="a('.')">.</button><button class="num" onclick="a('0')">0</button><button class="num" onclick="a('%')">%</button><button class="op" onclick="a('+')">+</button></div>
+<div class="row"><button class="num" onclick="a('00')">00</button><button class="num" onclick="pm()">-/+</button><button class="eq" style="flex:2" onclick="e()">= النتيجة</button></div>
+<div id="hist" style="display:none; background:#000; border-radius:12px; padding:10px; color:#ddd; font-size:13px; max-height:100px; overflow:auto; direction:ltr; text-align:left; margin-top:8px;"></div>
+<div class="mazen"><b>مازن ✦ MAZEN</b><span>صُنع بكل حب ❤️ - من تصميم وتطوير مازن</span><span>حاسبة VIP © 2026 - جميع الحقوق لمازن</span></div>
+</div>
+<script>
+var s=document.getElementById("s"), m=document.getElementById("mini"), hist=[];
+function calcLive(){ var v=s.value; if(!v){ m.value=""; return; } try{ var calc=v.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'Math.PI').replace(/√\(/g,'Math.sqrt(').replace(/\^2/g,'**2').replace(/sin\(/g,'Math.sin(').replace(/cos\(/g,'Math.cos(').replace(/%/g,'/100'); if(calc.endsWith("+")||calc.endsWith("-")||calc.endsWith("*")||calc.endsWith("/")||calc.endsWith("(")) return; var r=eval(calc); if(r!==undefined && !isNaN(r)) m.value=v+" = "+r; }catch(e){} }
+function a(v){ if(s.value=="خطأ") s.value=""; s.value+=v; calcLive(); }
+function c(){ s.value=""; m.value=""; }
+function d(){ s.value=s.value.slice(0,-1); calcLive(); }
+function pm(){ if(s.value){ s.value=s.value.startsWith("-")?s.value.slice(1):"-"+s.value; calcLive(); } }
+function mode(n){ document.getElementById("b1").classList.toggle("active",n==0); document.getElementById("b2").classList.toggle("active",n==1); document.getElementById("sci1").style.display = n==1 ? "flex" : "none"; document.getElementById("sci2").style.display = n==1 ? "flex" : "none"; }
+function toggleHist(){ var h=document.getElementById("hist"); h.style.display=h.style.display=="block"?"none":"block"; h.innerHTML=hist.length?hist.map(x=>"<div>"+x+"</div>").join(""):"<div>لا يوجد عمليات</div>"; }
+function copyR(){ if(s.value){ navigator.clipboard.writeText(s.value); alert("تم النسخ يا مازن: "+s.value); } }
+function speak(){ if(s.value){ var u=new SpeechSynthesisUtterance("النتيجة "+s.value); u.lang="ar-SA"; speechSynthesis.speak(u); } }
+function e(){ try{ var old=s.value; var calc=old.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'Math.PI').replace(/√\(/g,'Math.sqrt(').replace(/\^2/g,'**2').replace(/sin\(/g,'Math.sin(').replace(/cos\(/g,'Math.cos(').replace(/%/g,'/100'); var r=eval(calc); m.value=old+" ="; s.value=r; hist.unshift(old+" = "+r); }catch(e){ s.value="خطأ"; } }
+</script>
+</body>
+</html>
